@@ -1,0 +1,62 @@
+steps:
+  # ---------------- BACKEND ----------------
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'build', '-t',
+      'us-central1-docker.pkg.dev/${_PROJECT_ID}/webdev-dockers/southern-thailand-webservice:$COMMIT_SHA',
+      './backend/southern-thailand-webservice'
+    ]
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'push',
+      'us-central1-docker.pkg.dev/${_PROJECT_ID}/webdev-dockers/southern-thailand-webservice:$COMMIT_SHA'
+    ]
+
+  - name: 'gcr.io/cloud-builders/gcloud'
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - southern-thailand-webservice
+      - --image=us-central1-docker.pkg.dev/${_PROJECT_ID}/webdev-dockers/southern-thailand-webservice:$COMMIT_SHA
+      - --region=us-central1
+      - --allow-unauthenticated
+      - --platform=managed
+      - --port=8080
+
+  # ---------------- FRONTEND ----------------
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'build', '-t',
+      'us-central1-docker.pkg.dev/${_PROJECT_ID}/webdev-dockers/southern-thailand-app:$COMMIT_SHA',
+      './frontend/southern-thailand-app'
+    ]
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args: [
+      'push',
+      'us-central1-docker.pkg.dev/${_PROJECT_ID}/webdev-dockers/southern-thailand-app:$COMMIT_SHA'
+    ]
+
+  - name: 'gcr.io/cloud-builders/gcloud'
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - southern-thailand-app
+      - --image=us-central1-docker.pkg.dev/${_PROJECT_ID}/webdev-dockers/southern-thailand-app:$COMMIT_SHA
+      - --region=us-central1
+      - --allow-unauthenticated
+      - --platform=managed
+      - --port=3000
+
+images:
+  - 'us-central1-docker.pkg.dev/${_PROJECT_ID}/webdev-dockers/southern-thailand-webservice'
+  - 'us-central1-docker.pkg.dev/${_PROJECT_ID}/webdev-dockers/southern-thailand-app'
+
+substitutions:
+  _PROJECT_ID: 'amazing-southern-thailand'
+
+options:
+  logging: CLOUD_LOGGING_ONLY
